@@ -1,0 +1,304 @@
+Test Results - Feature Preset: production
+Timestamp: 2025-11-12 23:50:36
+Overall Accuracy: 82.0%
+
+Test 1: PASS
+  Q1: What is the meaning of force?
+  Q2: Define force in physics.
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.879 >= 0.850)
+
+Test 2: FAIL
+  Q1: What is power in physics?
+  Q2: Explain the concept of power.
+  Expected: SIMILAR | Got: NOT_SIMILAR
+  Reason: low_similarity (score: 0.812 < 0.850)
+
+Test 3: PASS
+  Q1: When was Google founded?
+  Q2: What is the founding date of Google?
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.928 >= 0.740)
+
+Test 4: PASS
+  Q1: Who is the CEO of Tesla?
+  Q2: Name the current head of Tesla.
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.796 >= 0.740)
+
+Test 5: PASS
+  Q1: What is AI?
+  Q2: Define artificial intelligence.
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.946 >= 0.740)
+
+Test 6: PASS
+  Q1: How to learn programming fast?
+  Q2: What are quick ways to learn coding?
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.824 >= 0.740)
+
+Test 7: PASS
+  Q1: When was India's independence?
+  Q2: What is the independence date of India?
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.935 >= 0.740)
+
+Test 8: PASS
+  Q1: What is LLM?
+  Q2: Define large language model.
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.924 >= 0.740)
+
+Test 9: PASS
+  Q1: Who invented the telephone?
+  Q2: Who was the inventor of the telephone?
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.969 >= 0.740)
+
+Test 10: PASS
+  Q1: What are the symptoms of fever?
+  Q2: How do you know you have a fever?
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.880 >= 0.740)
+
+Test 11: FAIL
+  Q1: Who is Ranveer Singh?
+  Q2: Who is Ranveer Kapoor?
+  Expected: NOT_SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.805 >= 0.740)
+
+Test 12: PASS
+  Q1: Set alarm for 6 AM
+  Q2: Set alarm for 7 AM
+  Expected: NOT_SIMILAR | Got: NOT_SIMILAR
+  Reason: blocked: time_mismatch: 06:00 vs 07:00
+
+Test 13: PASS
+  Q1: Who is Virat Kohli?
+  Q2: Who is Anushka Sharma?
+  Expected: NOT_SIMILAR | Got: NOT_SIMILAR
+  Reason: low_similarity (score: 0.285 < 0.740)
+
+Test 14: PASS
+  Q1: Call Ramesh
+  Q2: Call Suresh
+  Expected: NOT_SIMILAR | Got: NOT_SIMILAR
+  Reason: blocked: different_recipients: ramesh vs suresh
+
+Test 15: PASS
+  Q1: Hotels near Mumbai
+  Q2: Best restaurants in Mumbai
+  Expected: NOT_SIMILAR | Got: NOT_SIMILAR
+  Reason: blocked: mutually_exclusive_aspects: hotels vs restaurants
+
+Test 16: PASS
+  Q1: Duration of MBA course
+  Q2: Cost of MBA course
+  Expected: NOT_SIMILAR | Got: NOT_SIMILAR
+  Reason: blocked: mutually_exclusive_aspects: duration vs cost
+
+Test 17: PASS
+  Q1: Population of France
+  Q2: Area of France
+  Expected: NOT_SIMILAR | Got: NOT_SIMILAR
+  Reason: blocked: mutually_exclusive_aspects: population vs area
+
+Test 18: PASS
+  Q1: Turn on Bluetooth
+  Q2: Turn off Bluetooth
+  Expected: NOT_SIMILAR | Got: NOT_SIMILAR
+  Reason: blocked: opposite_actions
+
+Test 19: PASS
+  Q1: Definition of energy
+  Q2: Definition of power
+  Expected: NOT_SIMILAR | Got: NOT_SIMILAR
+  Reason: blocked: mutually_exclusive_aspects: energy vs power
+
+Test 20: PASS
+  Q1: What is a CPU?
+  Q2: What is a GPU?
+  Expected: NOT_SIMILAR | Got: NOT_SIMILAR
+  Reason: blocked: mutually_exclusive_aspects: cpu vs gpu
+
+Test 21: FAIL
+  Q1: Call at 2 PM
+  Q2: Call at 14:00
+  Expected: SIMILAR | Got: NOT_SIMILAR
+  Reason: low_similarity (score: 0.409 < 0.740)
+
+Test 22: PASS
+  Q1: Book flight for 6th June
+  Q2: Schedule flight on June 6
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.884 >= 0.740)
+
+Test 23: PASS
+  Q1: Call Ramesh Singh
+  Q2: Call Mr. Ramesh Singh
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.903 >= 0.740)
+
+Test 24: PASS
+  Q1: Define ML
+  Q2: What does ML mean?
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.945 >= 0.740)
+
+Test 25: PASS
+  Q1: What is NLP?
+  Q2: Define natural language processing
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.962 >= 0.740)
+
+Test 26: FAIL
+  Q1: Set a reminder for tomorrow 8 AM
+  Q2: Remind me tomorrow at 8 o'clock
+  Expected: SIMILAR | Got: NOT_SIMILAR
+  Reason: low_similarity (score: 0.567 < 0.740)
+
+Test 27: PASS
+  Q1: Who is the PM of India?
+  Q2: Who is the prime minister of India?
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 1.000 >= 0.740)
+
+Test 28: PASS
+  Q1: What's the time now?
+  Q2: Tell me the current time
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.780 >= 0.740)
+
+Test 29: PASS
+  Q1: Distance between Delhi and Mumbai
+  Q2: How far is Delhi from Mumbai?
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.962 >= 0.740)
+
+Test 30: FAIL
+  Q1: What is ChatGPT?
+  Q2: Explain OpenAI's ChatGPT.
+  Expected: SIMILAR | Got: NOT_SIMILAR
+  Reason: low_similarity (score: 0.618 < 0.850)
+
+Test 31: PASS
+  Q1: Weather in Delhi today
+  Q2: Weather in Delhi tomorrow
+  Expected: NOT_SIMILAR | Got: NOT_SIMILAR
+  Reason: blocked: temporal_mismatch: today vs tomorrow
+
+Test 32: PASS
+  Q1: Flight from Paris to Berlin
+  Q2: Flight from Berlin to Paris
+  Expected: NOT_SIMILAR | Got: NOT_SIMILAR
+  Reason: blocked: route_reversed: ('paris', 'berlin') vs ('berlin', 'paris')
+
+Test 33: PASS
+  Q1: Best hotels in New York
+  Q2: Hotels near NYC
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.892 >= 0.740)
+
+Test 34: PASS
+  Q1: Temperature in London now
+  Q2: Temperature in London yesterday
+  Expected: NOT_SIMILAR | Got: NOT_SIMILAR
+  Reason: blocked: temporal_mismatch: now vs yesterday
+
+Test 35: PASS
+  Q1: Sunrise time in Tokyo
+  Q2: Sunset time in Tokyo
+  Expected: NOT_SIMILAR | Got: NOT_SIMILAR
+  Reason: blocked: mutually_exclusive_aspects: sunrise vs sunset
+
+Test 36: PASS
+  Q1: Distance between Chennai and Bangalore
+  Q2: Route from Chennai to Bangalore
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.878 >= 0.740)
+
+Test 37: PASS
+  Q1: Book train to Kolkata
+  Q2: Train to Delhi
+  Expected: NOT_SIMILAR | Got: NOT_SIMILAR
+  Reason: low_similarity (score: 0.277 < 0.740)
+
+Test 38: PASS
+  Q1: Call at 6 in the morning
+  Q2: Call at 6 AM
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.888 >= 0.740)
+
+Test 39: PASS
+  Q1: Events in LA this weekend
+  Q2: Things to do in Los Angeles this weekend
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.817 >= 0.740)
+
+Test 40: PASS
+  Q1: Weather forecast for Pune
+  Q2: Weather report for Pune
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.904 >= 0.740)
+
+Test 41: PASS
+  Q1: Set alarm for 6 AM
+  Q2: Wake me up at 6 AM
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.784 >= 0.740)
+
+Test 42: FAIL
+  Q1: Call Ramesh
+  Q2: Call Ramesh Singh
+  Expected: CLARIFY | Got: SIMILAR
+  Reason: semantic_match (score: 0.895 >= 0.740)
+
+Test 43: PASS
+  Q1: Message Priya
+  Q2: Send a text to Priya
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.900 >= 0.740)
+
+Test 44: FAIL
+  Q1: Remind me at 9 AM
+  Q2: Set a reminder for 9 AM
+  Expected: SIMILAR | Got: NOT_SIMILAR
+  Reason: low_similarity (score: 0.576 < 0.740)
+
+Test 45: FAIL
+  Q1: Send email to Raj
+  Q2: Send message to Raj
+  Expected: SIMILAR | Got: CLARIFY
+  Reason: ambiguous_recipient: Raj vs Raj
+
+Test 46: PASS
+  Q1: Set timer for 10 minutes
+  Q2: Set timer for 15 minutes
+  Expected: NOT_SIMILAR | Got: NOT_SIMILAR
+  Reason: blocked: duration_mismatch: 10 vs 15 minutes
+
+Test 47: PASS
+  Q1: Navigate to Central Park
+  Q2: Directions to Central Park
+  Expected: SIMILAR | Got: SIMILAR
+  Reason: semantic_match (score: 0.897 >= 0.740)
+
+Test 48: PASS
+  Q1: Play music
+  Q2: Stop music
+  Expected: NOT_SIMILAR | Got: NOT_SIMILAR
+  Reason: blocked: opposite_actions
+
+Test 49: PASS
+  Q1: Turn on Wi-Fi
+  Q2: Turn off Wi-Fi
+  Expected: NOT_SIMILAR | Got: NOT_SIMILAR
+  Reason: blocked: opposite_actions
+
+Test 50: FAIL
+  Q1: Schedule meeting tomorrow
+  Q2: Create calendar event for tomorrow
+  Expected: SIMILAR | Got: NOT_SIMILAR
+  Reason: low_similarity (score: 0.608 < 0.740)
+

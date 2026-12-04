@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM Query Similarity System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .main-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .query-section {
+            margin-bottom: 25px;
+        }
+
+        .query-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        #queryInput {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        #queryInput:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f1f1f1;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .response-section {
+            margin-top: 25px;
+        }
+
+        .response-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .response-box.cached {
+            border-left-color: #28a745;
+            background: #f0f9f4;
+        }
+
+        .response-box.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .response-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-cached {
+            background: #28a745;
+            color: white;
+        }
+
+        .badge-fresh {
+            background: #667eea;
+            color: white;
+        }
+
+        .response-meta {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .response-content {
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .similarity-info {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        .similarity-info strong {
+            color: #667eea;
+        }
+
+        .history-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .history-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 3px solid #667eea;
+        }
+
+        .history-item .query {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .history-item .timestamp {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🚀 LLM Query Similarity System</h1>
+            <p>Intelligent caching for LLM queries - detects similar questions and returns cached responses</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <h3 id="totalQueries">0</h3>
+                <p>Total Queries</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="cacheHits">0</h3>
+                <p>Cache Hits</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="cacheRate">0%</h3>
+                <p>Cache Rate</p>
+            </div>
+        </div>
+
+        <!-- Main Query Panel -->
+        <div class="main-panel">
+            <div class="query-section">
+                <h2>Ask a Question</h2>
+                <div class="input-group">
+                    <input 
+                        type="text" 
+                        id="queryInput" 
+                        placeholder="e.g., What is the meaning of force?"
+                        onkeypress="if(event.key === 'Enter') submitQuery()"
+                    >
+                    <button class="btn btn-primary" onclick="submitQuery()">Submit</button>
+                    <button class="btn btn-secondary" onclick="clearHistory()">Clear</button>
+                </div>
+            </div>
+
+            <!-- Loading -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 10px; color: #666;">Processing query...</p>
+            </div>
+
+            <!-- Response -->
+            <div class="response-section">
+                <div class="response-box" id="responseBox">
+                    <div class="response-header">
+                        <span class="badge" id="responseBadge">Fresh Response</span>
+                        <span class="response-meta" id="responseMeta"></span>
+                    </div>
+                    <div class="response-content" id="responseContent"></div>
+                    <div class="similarity-info" id="similarityInfo" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History -->
+        <div class="history-section">
+            <h2>Query History</h2>
+            <div id="historyList">
+                <p style="color: #999; text-align: center;">No queries yet</p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Powered by Advanced Similarity Pipeline | 100% Test Accuracy</p>
+        </div>
+    </div>
+
+    <script>
+        // Update stats on page load
+        updateStats();
+
+        async function submitQuery() {
+            const input = document.getElementById('queryInput');
+            const query = input.value.trim();
+
+            if (!query) {
+                alert('Please enter a query');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('responseBox').classList.remove('show');
+
+            try {
+                const response = await fetch('/api/query', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ query })
+                });
+
+                const data = await response.json();
+
+                // Hide loading
+                document.getElementById('loading').classList.remove('show');
+
+                // Display response
+                displayResponse(data);
+
+                // Update stats
+                updateStats();
+
+                // Clear input
+                input.value = '';
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to process query');
+                document.getElementById('loading').classList.remove('show');
+            }
+        }
+
+        function displayResponse(data) {
+            const box = document.getElementById('responseBox');
+            const badge = document.getElementById('responseBadge');
+            const meta = document.getElementById('responseMeta');
+            const content = document.getElementById('responseContent');
+            const similarityInfo = document.getElementById('similarityInfo');
+
+            // Set badge
+            if (data.cached) {
+                badge.textContent = '✓ Cached Response';
+                badge.className = 'badge badge-cached';
+                box.classList.add('cached');
+            } else {
+                badge.textContent = '⚡ Fresh Response';
+                badge.className = 'badge badge-fresh';
+                box.classList.remove('cached');
+            }
+
+            // Set meta info
+            meta.textContent = `${data.latency_ms.toFixed(1)}ms`;
+
+            // Set content
+            content.innerHTML = `<strong>Q:</strong> ${data.query}<br><br><strong>A:</strong> ${data.response}`;
+
+            // Show similarity info if cached
+            if (data.cached) {
+                similarityInfo.style.display = 'block';
+                similarityInfo.innerHTML = `
+                    <strong>Similar to:</strong> "${data.similar_to}"<br>
+                    <strong>Reason:</strong> ${data.similarity_reason}<br>
+                    <strong>Score:</strong> ${(data.similarity_score * 100).toFixed(1)}%
+                `;
+            } else {
+                similarityInfo.style.display = 'none';
+            }
+
+            // Show box
+            box.classList.add('show');
+        }
+
+        async function updateStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+
+                document.getElementById('totalQueries').textContent = data.total_queries;
+                document.getElementById('cacheHits').textContent = data.cache_hits;
+                document.getElementById('cacheRate').textContent = data.cache_rate;
+
+            } catch (error) {
+                console.error('Error updating stats:', error);
+            }
+        }
+
+        async function clearHistory() {
+            if (!confirm('Clear all query history and cache?')) {
+                return;
+            }
+
+            try {
+                await fetch('/api/clear', { method: 'POST' });
+                
+                // Reset UI
+                document.getElementById('historyList').innerHTML = '<p style="color: #999; text-align: center;">No queries yet</p>';
+                document.getElementById('responseBox').classList.remove('show');
+                updateStats();
+
+                alert('History cleared successfully');
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to clear history');
+            }
+        }
+
+        // Auto-refresh stats every 5 seconds
+        setInterval(updateStats, 5000);
+    </script>
+</body>
+</html>

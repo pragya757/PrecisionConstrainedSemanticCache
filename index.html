@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semantic Cache Demo - LLM Query Optimizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .stats-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .main-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .query-section {
+            margin-bottom: 20px;
+        }
+
+        .query-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        #queryInput {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        #queryInput:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        #askButton {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #askButton:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        #askButton:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .example-queries {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .example-btn {
+            padding: 8px 15px;
+            background: #f5f7fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .example-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .response-section {
+            margin-top: 30px;
+        }
+
+        .response-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .response-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .query-text {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .cache-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .cache-hit {
+            background: #4caf50;
+            color: white;
+        }
+
+        .cache-miss {
+            background: #ff9800;
+            color: white;
+        }
+
+        .response-content {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .response-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9em;
+            color: #666;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .meta-icon {
+            font-size: 1.2em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .info-panel {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-panel h3 {
+            color: #856404;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .info-panel p {
+            color: #856404;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            #askButton {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Semantic Cache Demo</h1>
+            <p>LLM Query Optimization with Intelligent Caching</p>
+        </div>
+
+        <div class="info-panel">
+            <h3>💡 How It Works</h3>
+            <p>This demo uses semantic similarity to detect when queries mean the same thing, even if worded differently. Try asking similar questions in different ways - like "What is AI?" and "Define artificial intelligence" - to see cache hits in action!</p>
+        </div>
+
+        <div class="stats-panel">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalQueries">0</div>
+                    <div class="stat-label">Total Queries</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="cacheHits">0</div>
+                    <div class="stat-label">Cache Hits</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="cacheMisses">0</div>
+                    <div class="stat-label">Cache Misses</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="hitRate">0%</div>
+                    <div class="stat-label">Hit Rate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgLatency">0ms</div>
+                    <div class="stat-label">Avg Latency</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="costSaved">$0.00</div>
+                    <div class="stat-label">Cost Saved</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-panel">
+            <div class="query-section">
+                <h2>Ask Your Question</h2>
+                <div class="input-group">
+                    <input 
+                        type="text" 
+                        id="queryInput" 
+                        placeholder="e.g., What is artificial intelligence?"
+                        onkeypress="if(event.key==='Enter') askQuery()"
+                    >
+                    <button id="askButton" onclick="askQuery()">Ask</button>
+                </div>
+                <div class="example-queries">
+                    <button class="example-btn" onclick="fillQuery('What is AI?')">What is AI?</button>
+                    <button class="example-btn" onclick="fillQuery('Define artificial intelligence')">Define AI</button>
+                    <button class="example-btn" onclick="fillQuery('Who invented the telephone?')">Who invented telephone?</button>
+                    <button class="example-btn" onclick="fillQuery('Call at 2 PM')">Call at 2 PM</button>
+                    <button class="example-btn" onclick="fillQuery('Call at 14:00')">Call at 14:00</button>
+                </div>
+            </div>
+
+            <div class="response-section" id="responseSection"></div>
+        </div>
+    </div>
+
+    <script>
+        // Simulated backend - implements semantic caching logic
+        class SemanticCache {
+            constructor() {
+                this.cache = [];
+                this.stats = {
+                    total: 0,
+                    hits: 0,
+                    misses: 0,
+                    totalLatency: 0
+                };
+                
+                // Cost per LLM call (simulated)
+                this.llmCostPerCall = 0.002; // $0.002 per call
+            }
+
+            normalize(text) {
+                return text.toLowerCase().trim().replace(/[?.!]+$/, '');
+            }
+
+            expandAbbreviations(text) {
+                const abbrevMap = {
+                    'ai': 'artificial intelligence',
+                    'ml': 'machine learning',
+                    'llm': 'large language model',
+                    'nlp': 'natural language processing',
+                    'pm': 'pm',
+                    'am': 'am'
+                };
+
+                let result = text.toLowerCase();
+                for (const [abbr, full] of Object.entries(abbrevMap)) {
+                    const regex = new RegExp('\\b' + abbr + '\\b', 'gi');
+                    result = result.replace(regex, full);
+                }
+                return result;
+            }
+
+            parseTime(text) {
+                // Convert "2 PM" to "14:00" format
+                const pmMatch = text.match(/(\d{1,2})\s*pm/i);
+                if (pmMatch) {
+                    let hour = parseInt(pmMatch[1]);
+                    if (hour !== 12) hour += 12;
+                    return `${hour}:00`;
+                }
+
+                const amMatch = text.match(/(\d{1,2})\s*am/i);
+                if (amMatch) {
+                    let hour = parseInt(amMatch[1]);
+                    if (hour === 12) hour = 0;
+                    return `${hour.toString().padStart(2, '0')}:00`;
+                }
+
+                // Already in 24h format
+                const timeMatch = text.match(/\b(\d{1,2}):(\d{2})\b/);
+                if (timeMatch) {
+                    return `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}`;
+                }
+
+                return null;
+            }
+
+            isDefinitionQuery(text) {
+                const patterns = [
+                    /what\s+is/i,
+                    /what\s+are/i,
+                    /define/i,
+                    /explain/i,
+                    /meaning\s+of/i
+                ];
+                return patterns.some(p => p.test(text));
+            }
+
+            extractDefinitionSubject(text) {
+                const patterns = [
+                    /what\s+is\s+(?:the\s+)?(.+?)(\?|$)/i,
+                    /define\s+(?:the\s+)?(.+?)(\?|$)/i,
+                    /explain\s+(?:the\s+)?(?:concept\s+of\s+)?(.+?)(\?|$)/i
+                ];
+
+                for (const pattern of patterns) {
+                    const match = text.match(pattern);
+                    if (match) {
+                        let subject = match[1].trim();
+                        subject = this.expandAbbreviations(subject);
+                        return subject;
+                    }
+                }
+                return null;
+            }
+
+            calculateSimilarity(query1, query2) {
+                const norm1 = this.normalize(query1);
+                const norm2 = this.normalize(query2);
+
+                // Check exact match after normalization
+                if (norm1 === norm2) {
+                    return { score: 1.0, reason: 'exact_match' };
+                }
+
+                // Check definition pattern
+                if (this.isDefinitionQuery(norm1) && this.isDefinitionQuery(norm2)) {
+                    const subj1 = this.extractDefinitionSubject(norm1);
+                    const subj2 = this.extractDefinitionSubject(norm2);
+
+                    if (subj1 && subj2) {
+                        const words1 = new Set(subj1.split(/\s+/));
+                        const words2 = new Set(subj2.split(/\s+/));
+                        const intersection = new Set([...words1].filter(w => words2.has(w)));
+                        const overlap = intersection.size / Math.max(words1.size, words2.size);
+
+                        if (overlap >= 0.5) {
+                            return { score: 0.92, reason: 'definition_pattern', subjects: [subj1, subj2] };
+                        }
+                    }
+                }
+
+                // Check time equivalence
+                const time1 = this.parseTime(norm1);
+                const time2 = this.parseTime(norm2);
+
+                if (time1 && time2 && time1 === time2) {
+                    // Check if rest of query is similar
+                    const rest1 = norm1.replace(/\d{1,2}:\d{2}|\d{1,2}\s*(am|pm)/gi, '<TIME>');
+                    const rest2 = norm2.replace(/\d{1,2}:\d{2}|\d{1,2}\s*(am|pm)/gi, '<TIME>');
+
+                    if (rest1 === rest2) {
+                        return { score: 0.95, reason: 'time_canonicalization', time: time1 };
+                    }
+                }
+
+                // Simple word overlap (fallback)
+                const words1 = new Set(this.expandAbbreviations(norm1).split(/\s+/));
+                const words2 = new Set(this.expandAbbreviations(norm2).split(/\s+/));
+                const intersection = new Set([...words1].filter(w => words2.has(w)));
+                const union = new Set([...words1, ...words2]);
+                const jaccard = intersection.size / union.size;
+
+                if (jaccard >= 0.7) {
+                    return { score: jaccard, reason: 'word_overlap' };
+                }
+
+                return { score: jaccard, reason: 'low_similarity' };
+            }
+
+            async findSimilar(query) {
+                const threshold = 0.85;
+
+                for (const cached of this.cache) {
+                    const sim = this.calculateSimilarity(query, cached.query);
+                    
+                    if (sim.score >= threshold) {
+                        return {
+                            found: true,
+                            cached: cached,
+                            similarity: sim
+                        };
+                    }
+                }
+
+                return { found: false };
+            }
+
+            async simulateLLM(query) {
+                // Simulate LLM processing time (500-1500ms)
+                const delay = 800 + Math.random() * 700;
+                await new Promise(resolve => setTimeout(resolve, delay));
+
+                // Generate mock response based on query type
+                let response = '';
+
+                if (this.isDefinitionQuery(query)) {
+                    const subject = this.extractDefinitionSubject(query);
+                    response = `${subject.charAt(0).toUpperCase() + subject.slice(1)} refers to a sophisticated system that enables machines to perform tasks requiring human-like intelligence. This includes learning from experience, understanding natural language, recognizing patterns, and making decisions based on data analysis.`;
+                } else if (query.toLowerCase().includes('call')) {
+                    response = `I'll schedule a call as requested. Would you like me to set a reminder for this call?`;
+                } else if (query.toLowerCase().includes('telephone')) {
+                    response = `Alexander Graham Bell is credited with inventing the telephone in 1876. However, there was significant controversy over the invention, with Elisha Gray filing a patent caveat on the same day as Bell's patent application.`;
+                } else {
+                    response = `Here's a detailed response to your query: "${query}". This is a simulated LLM response demonstrating how the system would process and answer your question with relevant information.`;
+                }
+
+                return response;
+            }
+
+            async ask(query) {
+                const startTime = performance.now();
+                this.stats.total++;
+
+                // Check cache first
+                const cached = await this.findSimilar(query);
+
+                if (cached.found) {
+                    // Cache HIT
+                    this.stats.hits++;
+                    const latency = performance.now() - startTime;
+                    this.stats.totalLatency += latency;
+
+                    return {
+                        query: query,
+                        response: cached.cached.response,
+                        cacheStatus: 'HIT',
+                        latency: Math.round(latency),
+                        similarity: cached.similarity,
+                        originalQuery: cached.cached.query
+                    };
+                } else {
+                    // Cache MISS - call LLM
+                    this.stats.misses++;
+                    const response = await this.simulateLLM(query);
+                    const latency = performance.now() - startTime;
+                    this.stats.totalLatency += latency;
+
+                    // Store in cache
+                    this.cache.push({
+                        query: query,
+                        response: response,
+                        timestamp: new Date().toISOString()
+                    });
+
+                    return {
+                        query: query,
+                        response: response,
+                        cacheStatus: 'MISS',
+                        latency: Math.round(latency)
+                    };
+                }
+            }
+
+            getStats() {
+                const hitRate = this.stats.total > 0 
+                    ? (this.stats.hits / this.stats.total * 100).toFixed(1)
+                    : 0;
+                
+                const avgLatency = this.stats.total > 0
+                    ? Math.round(this.stats.totalLatency / this.stats.total)
+                    : 0;
+
+                const costSaved = (this.stats.hits * this.llmCostPerCall).toFixed(3);
+
+                return {
+                    total: this.stats.total,
+                    hits: this.stats.hits,
+                    misses: this.stats.misses,
+                    hitRate: hitRate + '%',
+                    avgLatency: avgLatency + 'ms',
+                    costSaved: '$' + costSaved
+                };
+            }
+        }
+
+        // Initialize cache
+        const cache = new SemanticCache();
+
+        function fillQuery(text) {
+            document.getElementById('queryInput').value = text;
+            document.getElementById('queryInput').focus();
+        }
+
+        function updateStats() {
+            const stats = cache.getStats();
+            document.getElementById('totalQueries').textContent = stats.total;
+            document.getElementById('cacheHits').textContent = stats.hits;
+            document.getElementById('cacheMisses').textContent = stats.misses;
+            document.getElementById('hitRate').textContent = stats.hitRate;
+            document.getElementById('avgLatency').textContent = stats.avgLatency;
+            document.getElementById('costSaved').textContent = stats.costSaved;
+        }
+
+        function displayResponse(result) {
+            const section = document.getElementById('responseSection');
+            
+            const card = document.createElement('div');
+            card.className = 'response-card';
+
+            const cacheClass = result.cacheStatus === 'HIT' ? 'cache-hit' : 'cache-miss';
+            const cacheIcon = result.cacheStatus === 'HIT' ? '⚡' : '🔄';
+
+            let similarityInfo = '';
+            if (result.cacheStatus === 'HIT' && result.similarity) {
+                similarityInfo = `
+                    <div class="meta-item">
+                        <span class="meta-icon">🎯</span>
+                        <span>Similarity: ${(result.similarity.score * 100).toFixed(1)}%</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">📝</span>
+                        <span>Matched: "${result.originalQuery}"</span>
+                    </div>
+                `;
+            }
+
+            card.innerHTML = `
+                <div class="response-header">
+                    <div class="query-text">"${result.query}"</div>
+                    <div class="cache-badge ${cacheClass}">
+                        ${cacheIcon} ${result.cacheStatus}
+                    </div>
+                </div>
+                <div class="response-content">${result.response}</div>
+                <div class="response-meta">
+                    <div class="meta-item">
+                        <span class="meta-icon">⏱️</span>
+                        <span>${result.latency}ms</span>
+                    </div>
+                    ${similarityInfo}
+                </div>
+            `;
+
+            section.insertBefore(card, section.firstChild);
+        }
+
+        async function askQuery() {
+            const input = document.getElementById('queryInput');
+            const button = document.getElementById('askButton');
+            const query = input.value.trim();
+
+            if (!query) {
+                alert('Please enter a question!');
+                return;
+            }
+
+            // Disable input during processing
+            button.disabled = true;
+            button.textContent = 'Processing...';
+
+            // Show loading
+            const section = document.getElementById('responseSection');
+            const loading = document.createElement('div');
+            loading.className = 'loading';
+            loading.innerHTML = '<div class="spinner"></div> Searching cache and processing...';
+            section.insertBefore(loading, section.firstChild);
+
+            try {
+                const result = await cache.ask(query);
+                loading.remove();
+                displayResponse(result);
+                updateStats();
+                input.value = '';
+            } catch (error) {
+                loading.remove();
+                alert('Error processing query: ' + error.message);
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Ask';
+            }
+        }
+
+        // Initialize stats on load
+        updateStats();
+    </script>
+</body>
+</html>
